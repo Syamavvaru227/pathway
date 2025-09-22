@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Career & Education Advisor - Auth & Dashboard</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f8fb; margin: 0; }
+    .container { max-width: 370px; margin: 48px auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 18px #8dc2e755; padding: 36px 30px;}
+    h2 { text-align: center; color: #073c7b;}
+    label { font-weight: bold; }
+    input { width: 100%; padding: 10px; margin-bottom: 14px; border-radius: 6px; border: 1px solid #bbb;}
+    button { width:100%; background: #007acc; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 12px; }
+    button:hover { background: #065292;}
+    .error { color: red; text-align:center;}
+    .hidden { display:none;}
+    .switch { text-align: center; margin-top: 10px; font-size: 1rem;}
+    .switch a { color: #007acc; text-decoration:none;}
+    .switch a:hover { text-decoration: underline;}
+    #main-content { display: none; flex-direction: column; min-height: 100vh;}
+    header { background: #004d99; color: white; padding: 18px 30px; display:flex; justify-content:space-between; align-items:center;}
+    header .logo { font-size: 2rem; font-weight: 700; letter-spacing:1.5px;}
+    nav a { color: white; margin: 0 12px; font-weight: 600; text-decoration: none; padding:8px 14px; border-radius:8px; transition: background 0.18s;}
+    nav a.active, nav a:hover { background: #007acc;}
+    .logout-btn { background:#004d99; color: #ffd700; border: none; padding: 9px 22px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-left: 14px;font-size: 1rem; }
+    main { flex: 1; max-width: 1100px; margin: 36px auto; background: white; padding: 30px 28px; border-radius: 12px; box-shadow: 0 4px 14px #8dc2e733;}
+    .hero { text-align: center; margin-bottom: 32px;}
+    .hero h1 { font-size: 2.25rem;margin-bottom:10px; color: #004d99;}
+    .hero p { font-size: 1.15rem;color:#444b55;margin-bottom: 28px;}
+    .hero .btn-primary { padding: 12px 32px; background: #ffd700; color: #004d99; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; font-size: 1.1rem;}
+    .hero .btn-primary:hover { background: #ffb800;}
+    .features, .careerpaths { display: flex; flex-wrap: wrap; gap: 28px; margin-bottom: 38px;}
+    .feature-box, .career-card { flex: 1 1 220px; background: #f4f8ff; padding: 22px 20px; border-radius: 10px; box-shadow: 0 2px 10px #b8d2e363; text-align: center;}
+    .feature-box h3 { color: #004d99;font-size: 1.1rem; margin: 12px 0 8px 0;}
+    .career-card h4 { color: #205080;margin-bottom: 6px;font-size: 1rem;}
+    .about, .contact { background: #f8fafc; border-radius: 10px; padding: 28px 18px; margin-bottom: 38px;}
+    .about h2, .contact h2, .careerpaths h2 { color: #003366;margin-bottom: 14px;}
+    ul.career-list { padding-left: 18px; color: #444c69; margin-bottom: 0;font-size: 1rem;}
+    @media (max-width: 780px) {
+      main { padding: 14px 7px;}
+      .features, .careerpaths { flex-direction: column; gap:18px;}
+    }
+  </style>
+</head>
+<body>
+<!-- Containers -->
+<div class="container" id="auth-div">
+  <!-- Register -->
+  <div id="reg-section">
+    <h2>Register</h2>
+    <div id="reg-error" class="error"></div>
+    <label>Email:</label>
+    <input type="email" id="reg-email" autocomplete="email"/>
+    <button type="button" onclick="startOTP()">Send OTP</button>
+    <div id="otp-section" class="hidden">
+      <label>Enter OTP:</label>
+      <input type="text" id="reg-otp" maxlength="6"/>
+      <button type="button" onclick="verifyOTP()">Verify OTP</button>
+    </div>
+    <div id="pwd-section" class="hidden">
+      <label>Create Password:</label>
+      <input type="password" id="reg-password" minlength="5"/>
+      <button type="button" onclick="finishRegistration()">Create Account</button>
+    </div>
+    <div class="switch">Already registered? <a href="#" onclick="showLogin();return false;">Login</a></div>
+  </div>
+
+  <!-- Login -->
+  <div id="login-section" class="hidden">
+    <h2>Login</h2>
+    <div id="login-error" class="error"></div>
+    <label>Email:</label>
+    <input type="email" id="login-email" autocomplete="email"/>
+    <label>Password:</label>
+    <input type="password" id="login-password"/>
+    <button type="button" onclick="handleLogin()">Login</button>
+    <div class="switch">
+      New user? <a href="#" onclick="showRegister();return false;">Register</a> | 
+      Forgot password? <a href="#" onclick="showForgot();return false;">Reset Password</a>
+    </div>
+  </div>
+
+  <!-- Forgot Password -->
+  <div id="forgot-section" class="hidden">
+    <h2>Forgot Password</h2>
+    <div id="forgot-error" class="error"></div>
+    <label>Email:</label>
+    <input type="email" id="forgot-email" autocomplete="email"/>
+    <button type="button" onclick="startForgotOTP()">Send OTP</button>
+
+    <div id="forgot-otp-section" class="hidden">
+      <label>Enter OTP:</label>
+      <input type="text" id="forgot-otp" maxlength="6"/>
+      <button type="button" onclick="verifyForgotOTP()">Verify OTP</button>
+    </div>
+    <div id="forgot-pwd-section" class="hidden">
+      <label>Enter New Password:</label>
+      <input type="password" id="forgot-password" minlength="5"/>
+      <button type="button" onclick="resetPassword()">Reset Password</button>
+    </div>
+    <div class="switch">
+      Remembered? <a href="#" onclick="showLogin();return false;">Login</a> | 
+      New user? <a href="#" onclick="showRegister();return false;">Register</a>
+    </div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="main-content">
+  <header>
+    <div class="logo">CareerAdvisor</div>
+    <nav>
+      <a href="#home" class="active">Home</a>
+      <a href="#about">About</a>
+      <a href="#career">Career Paths</a>
+      <a href="#contact">Contact</a>
+       <a href="#" id="logout-link" style="color:#ffd700;">Logout</a>
+    </nav>
+   
+  </header>
+  <main>
+    <section class="hero" id="home">
+      <h1>Welcome to Your Personalized Career & Education Portal</h1>
+      <p>
+        AI-driven, expert-guided consulting for your dream profession. Explore tailored career paths, recommended courses, and connect with mentors!
+      </p>
+      <button class="btn-primary" onclick="document.getElementById('career').scrollIntoView({behavior:'smooth'})">Explore Career Paths</button>
+    </section>
+    <section class="features" id="features">
+      <div class="feature-box">
+        <div style="font-size:2.2rem;">🤖</div>
+        <h3>Intelligent Assessments</h3>
+        <p>AI & psychometric tests to profile your strengths and passions.</p>
+      </div>
+      <div class="feature-box">
+        <div style="font-size:2.2rem;">🎓</div>
+        <h3>Personalized Guidance</h3>
+        <p>Roadmaps to degrees, certifications, and upskilling matched to your goals.</p>
+      </div>
+      <div class="feature-box">
+        <div style="font-size:2.2rem;">🌐</div>
+        <h3>Mentor Matching</h3>
+        <p>Interact with real professionals in your chosen field.</p>
+      </div>
+      <div class="feature-box">
+        <div style="font-size:2.2rem;">📈</div>
+        <h3>Live Progress Dashboard</h3>
+        <p>Visualize your learning, goal milestones, and application status.</p>
+      </div>
+    </section>
+    <section class="about" id="about">
+      <h2>About Our Platform</h2>
+      <p>
+        CareerAdvisor combines cutting-edge artificial intelligence and proven counseling methodology to deliver a one-stop, holistic career and education experience. Take powerful assessments, discover academic & job opportunities, and get real-time, actionable advice for a successful journey.
+      </p>
+      <div class="higher-qualification" tabindex="0">
+        <h3>Higher Qualification Typical for Career Advisors</h3>
+        <p>Most career advisors hold at least a <strong>bachelor's degree</strong>, often in psychology, counseling, education, or social sciences. Many employers prefer candidates with a <strong>master's degree</strong> or higher in career counseling or related fields. Certifications such as Certified Career Counselor (CCC) are valued. Real-world experience gained through internships or supervised counseling hours is also important.</p>
+        <p>Obtaining a formal qualification in career development or counseling from accredited institutions significantly enhances career advisor credentials and job prospects.</p>
+      </div>
+    </section>
+    <section class="careerpaths" id="career">
+      <h2>Popular Career Paths</h2>
+      <div class="career-card">
+        <h4>Software Developer</h4>
+        <ul class="career-list">
+          <li>Build apps, websites, or games</li>
+          <li>Skills: Coding, problem-solving, teamwork</li>
+          <li>Growth: High demand worldwide</li>
+        </ul>
+      </div>
+      <div class="career-card">
+        <h4>Data Scientist</h4>
+        <ul class="career-list">
+          <li>Analyze trends, forecast, drive insights,Embedded System integration,System integration engineer</li>
+          <li>Skills: Python, stats, machine learning</li>
+          <li>Growth: Top-rated tech career</li>
+        </ul>
+      </div>
+      <div class="career-card">
+        <h4>DevOps Engineer</h4>
+        <ul class="career-list">
+          <li>Bridge software & infrastructure</li>
+          <li>Skills: Automation, cloud, scripting</li>
+          <li>Growth: Essential for digital firms</li>
+        </ul>
+      </div>
+      <div class="career-card">
+        <h4>Hardware</h4>
+        <ul class="career-list">
+          <li>Design circuits/devices/IoT</li>
+          <li>Skills: Electronics, hardware, C/C++</li>
+          <li>Growth: R&D, electronics industries</li>
+        </ul>
+      </div>
+      
+      <div class="career-card">
+        <h4>Embedded Systems</h4>
+        <ul class="career-list">
+          <li>Embedded systems drive advances in autonomous vehicles, IoT</li>
+          <li>home automation, making technology more convenient</li>
+          <li>minimizing resource use and energy consumption</li>
+        </ul>
+      </div>
+      
+      <div class="career-card">
+        <h4>Computer Integration Engineer </h4>
+        <ul class="career-list">
+          <li>.Integrate new hardware and software system</li>
+          <li>design, develop, and implement solutions that connect various components</li>
+          <li>These fields blend electronics, computing, and software</li>
+        </ul>
+      </div>
+      
+    </section>
+    <section class="contact" id="contact">
+      <h2>Contact Us</h2>
+      <form onsubmit="submitContact(event)">
+        <label for="name">Your Name</label><br/>
+        <input type="text" id="name" name="name" required placeholder="Full Name"/>
+        <br/>
+        <label for="email">Your Email</label><br/>
+        <input type="email" id="contact-email" name="email" required placeholder="your@email.com"/>
+        <br/>
+        <label for="phone">Phone Number (format:91+ 1234567890):</label>
+             <input type="tel" id="phone" name="phone"
+            pattern="[0-9]{10}"
+            placeholder="1234567890"
+            required />
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required placeholder="your.email@example.com" />
+          
+          <label for="qualification">Highest Qualification</label>
+          <select id="qualification" name="qualification" required>
+            <option value="">Select your highest qualification</option>
+            <option value="High School Diploma">High School Diploma</option>
+            <option value="Diploma">Diploma</option>
+            <option value="Bachelor's Degree">Bachelor's Degree</option>
+            <option value="Master's Degree">Master's Degree</option>
+            <option value="PhD">PhD</option>
+            <option value="Other">Other</option>
+          </select>
+            <li> </li>
+        <button type="submit">Send Inquiry</button>
+      </form>
+      <div id="contactResult" style="margin-top:10px;color:#065292;font-weight:bold;"></div>
+    </section>
+  </main>
+  <footer style="text-align:center;padding:15px 10px;background:#004d99;color:white;font-size:0.9rem;">
+    <p>© 2025 CareerAdvisor. All rights reserved.</p>
+  </footer>
+</div>
+
+<script>
+let generatedOtp = "";
+let currentEmail = "";
+let forgotMode = false;
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem("users") || "{}");
+}
+function setUsers(users) {
+  localStorage.setItem("users", JSON.stringify(users));
+}
+
+function showRegister() {
+  forgotMode = false;
+  document.getElementById("reg-section").classList.remove("hidden");
+  document.getElementById("login-section").classList.add("hidden");
+  document.getElementById("forgot-section").classList.add("hidden");
+  document.getElementById("otp-section").classList.add("hidden");
+  document.getElementById("pwd-section").classList.add("hidden");
+  document.getElementById("forgot-otp-section").classList.add("hidden");
+  document.getElementById("forgot-pwd-section").classList.add("hidden");
+  document.getElementById("reg-email").value = "";
+  document.getElementById("reg-otp").value = "";
+  document.getElementById("reg-password").value = "";
+  clearErrors();
+}
+
+function showLogin() {
+  forgotMode = false;
+  document.getElementById("reg-section").classList.add("hidden");
+  document.getElementById("login-section").classList.remove("hidden");
+  document.getElementById("forgot-section").classList.add("hidden");
+  clearErrors();
+}
+
+function showForgot() {
+  forgotMode = true;
+  document.getElementById("reg-section").classList.add("hidden");
+  document.getElementById("login-section").classList.add("hidden");
+  document.getElementById("forgot-section").classList.remove("hidden");
+  document.getElementById("forgot-otp-section").classList.add("hidden");
+  document.getElementById("forgot-pwd-section").classList.add("hidden");
+  clearErrors();
+  document.getElementById("forgot-email").value = "";
+  document.getElementById("forgot-otp").value = "";
+  document.getElementById("forgot-password").value = "";
+}
+
+function clearErrors() {
+  document.getElementById("reg-error").textContent = "";
+  document.getElementById("login-error").textContent = "";
+  document.getElementById("forgot-error").textContent = "";
+}
+
+function startOTP() {
+  let email = document.getElementById("reg-email").value.trim().toLowerCase();
+  let users = getUsers();
+  clearErrors();
+  if (!email) {
+    document.getElementById("reg-error").textContent = "Enter email.";
+    return;
+  }
+  if (users[email]) {
+    document.getElementById("reg-error").textContent = "Already registered. Please use Login.";
+    return;
+  }
+  generatedOtp = ("" + (100000 + Math.floor(Math.random()*900000)));
+  currentEmail = email;
+  alert("OTP sent to email (demo): " + generatedOtp);
+  document.getElementById("otp-section").classList.remove("hidden");
+}
+
+function verifyOTP() {
+  let otp = document.getElementById("reg-otp").value.trim();
+  if (!otp) {
+    document.getElementById("reg-error").textContent = "Enter OTP.";
+    return;
+  }
+  if (otp !== generatedOtp) {
+    document.getElementById("reg-error").textContent = "Incorrect OTP.";
+    return;
+  }
+  document.getElementById("reg-error").textContent = "";
+  document.getElementById("pwd-section").classList.remove("hidden");
+}
+
+function finishRegistration() {
+  let password = document.getElementById("reg-password").value.trim();
+  if (password.length < 5) {
+    document.getElementById("reg-error").textContent = "Password must be at least 5 characters.";
+    return;
+  }
+  let users = getUsers();
+  users[currentEmail] = {password: password};
+  setUsers(users);
+  alert("Registration successful!");
+  showLogin();
+}
+
+function handleLogin() {
+  let email = document.getElementById("login-email").value.trim().toLowerCase();
+  let password = document.getElementById("login-password").value.trim();
+  let users = getUsers();
+  clearErrors();
+  if (users[email] && users[email].password === password) {
+    showDashboard(email);
+  } else {
+    document.getElementById("login-error").textContent = "Invalid email or password.";
+  }
+}
+
+function logout() {
+  localStorage.removeItem("careerAdvisorLoggedIn");
+  document.getElementById("main-content").style.display = 'none';
+  document.getElementById("auth-div").style.display = '';
+  showRegister();
+}
+
+function showDashboard(email) {
+  document.getElementById("auth-div").style.display = 'none';
+  document.getElementById("main-content").style.display = 'flex';
+  localStorage.setItem("careerAdvisorLoggedIn", email);
+}
+
+// Forgot Password flow
+function startForgotOTP() {
+  let email = document.getElementById("forgot-email").value.trim().toLowerCase();
+  let users = getUsers();
+  clearErrors();
+  if (!email) {
+    document.getElementById("forgot-error").textContent = "Enter email.";
+    return;
+  }
+  if (!users[email]) {
+    document.getElementById("forgot-error").textContent = "Email not registered.";
+    return;
+  }
+  generatedOtp = ("" + (100000 + Math.floor(Math.random()*900000)));
+  currentEmail = email;
+  alert("OTP sent to email for password reset (demo): " + generatedOtp);
+  document.getElementById("forgot-otp-section").classList.remove("hidden");
+}
+
+function verifyForgotOTP() {
+  let otp = document.getElementById("forgot-otp").value.trim();
+  if (!otp) {
+    document.getElementById("forgot-error").textContent = "Enter OTP.";
+    return;
+  }
+  if (otp !== generatedOtp) {
+    document.getElementById("forgot-error").textContent = "Incorrect OTP.";
+    return;
+  }
+  document.getElementById("forgot-error").textContent = "";
+  document.getElementById("forgot-pwd-section").classList.remove("hidden");
+}
+
+function resetPassword() {
+  let password = document.getElementById("forgot-password").value.trim();
+  if (password.length < 5) {
+    document.getElementById("forgot-error").textContent = "Password must be at least 5 characters.";
+    return;
+  }
+  let users = getUsers();
+  users[currentEmail].password = password;
+  setUsers(users);
+  alert("Password reset successful! Please login.");
+  showLogin();
+}
+
+// Contact submission
+function submitContact(event){
+  event.preventDefault();
+  document.getElementById("contactResult").textContent = "Thank you! Inquiry submitted.";
+  event.target.reset();
+}
+
+window.onload = function() {
+  const email = localStorage.getItem("careerAdvisorLoggedIn");
+  if (email) {
+    showDashboard(email);
+  } else {
+    showRegister();
+  }
+  
+  // Add logout button click listener
+  document.getElementById("logout-link").addEventListener("click", function(e) {
+    e.preventDefault();
+    logout();
+  });
+};
+
+// Navigation highlight & smooth scroll (optional UX)
+const sections = document.querySelectorAll('main section');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  if(!document.querySelector("main")) return;
+  const scrollPos = window.pageYOffset || document.documentElement.scrollTop;
+  sections.forEach((section, index) => {
+    if (
+      scrollPos >= section.offsetTop - 80 &&
+      scrollPos < section.offsetTop + section.offsetHeight - 80
+    ) {
+      navLinks.forEach(link => link.classList.remove('active'));
+      navLinks[index].classList.add('active');
+    }
+  });
+});
+navLinks.forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const targetId = link.getAttribute('href').substring(1);
+    document.getElementById(targetId).scrollIntoView({ behavior: 'smooth' });
+    navLinks.forEach(lnk => lnk.classList.remove('active'));
+    link.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
